@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  BAI07 - BT03: Truyen tep TCP so voi UDP tin cay
+  Nhom 02 - TCP 6020, UDP 6021, magic G021, ti le mat goi 15%
+
+  Mo project bang NetBeans: File > Open Project > chon thu muc nay.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>vn.edu.bai07</groupId>
+    <artifactId>BAI07</artifactId>
+    <version>1.0</version>
+    <packaging>jar</packaging>
+
+    <name>BAI07 - BT03 Truyen tep TCP va UDP tin cay</name>
+    <description>Nhom 02: TCP 6020, UDP 6021, magic G021, loss 15%</description>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <maven.compiler.release>17</maven.compiler.release>
+
+        <exec.mainClass>Main</exec.mainClass>
+        <exec.args>--help</exec.args>
+    </properties>
+
+    <build>
+        <sourceDirectory>src</sourceDirectory>
+        <finalName>BAI07</finalName>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <release>17</release>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.1</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>Main</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <mainClass>${exec.mainClass}</mainClass>
+                    <commandlineArgs>${exec.args}</commandlineArgs>
+                    <cleanupDaemonThreads>false</cleanupDaemonThreads>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

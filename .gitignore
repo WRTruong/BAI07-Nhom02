@@ -1,0 +1,10 @@
+target/
+out/
+received/
+*.class
+*.log
+*.csv
+testdata/*.bin
+!testdata/README.txt
+.DS_Store
+Thumbs.db

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions xmlns="http://www.netbeans.org/ns/maven-config/1">
+    <action>
+        <actionName>run</actionName>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.5.0:java</goal>
+        </goals>
+        <properties>
+            <exec.mainClass>Main</exec.mainClass>
+            <exec.args>--help</exec.args>
+        </properties>
+    </action>
+
+    <action>
+        <actionName>TCP Receiver</actionName>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.5.0:java</goal>
+        </goals>
+        <properties>
+            <exec.mainClass>Main</exec.mainClass>
+            <exec.args>--mode tcp-receiver --port 6020 --out received</exec.args>
+        </properties>
+    </action>
+
+    <action>
+        <actionName>TCP Sender</actionName>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.5.0:java</goal>
+        </goals>
+        <properties>
+            <exec.mainClass>Main</exec.mainClass>
+            <exec.args>--mode tcp-sender --host 127.0.0.1 --port 6020 --file testdata/test50mb.bin</exec.args>
+        </properties>
+    </action>
+
+    <action>
+        <actionName>UDP SW Receiver</actionName>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.5.0:java</goal>
+        </goals>
+        <properties>
+            <exec.mainClass>Main</exec.mainClass>
+            <exec.args>--mode udp-sw-receiver --port 6021 --out received</exec.args>
+        </properties>
+    </action>
+
+    <action>
+        <actionName>UDP SW Sender</actionName>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.5.0:java</goal>
+        </goals>
+        <properties>
+            <exec.mainClass>Main</exec.mainClass>
+            <exec.args>--mode udp-sw-sender --host 127.0.0.1 --port 6021 --file testdata/test50mb.bin</exec.args>
+        </properties>
+    </action>
+
+    <action>
+        <actionName>UDP GBN Receiver</actionName>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.5.0:java</goal>
+        </goals>
+        <properties>
+            <exec.mainClass>Main</exec.mainClass>
+            <exec.args>--mode udp-gbn-receiver --port 6021 --out received</exec.args>
+        </properties>
+    </action>
+
+    <action>
+        <actionName>UDP GBN Sender</actionName>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.5.0:java</goal>
+        </goals>
+        <properties>
+            <exec.mainClass>Main</exec.mainClass>
+            <exec.args>--mode udp-gbn-sender --host 127.0.0.1 --port 6021 --file testdata/test50mb.bin</exec.args>
+        </properties>
+    </action>
+</actions>
