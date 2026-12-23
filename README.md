@@ -19,20 +19,21 @@ Nhom 02. De bai: BT03.
 ## Cau truc thu muc
 ```text
 BAI07/
-  src/            ma nguon Java, khong package
-  docs/           bao cao, phan cong, so lieu
-  testdata/       tep thu nghiem
-  received/       tep nhan duoc
-  pom.xml         cau hinh Maven
-  nbactions.xml   action NetBeans
-  build.bat       bien dich bang javac
-  run-*.bat       chay bang java
+  BT03/
+    src/            ma nguon Java, khong package
+    docs/           bao cao, phan cong, so lieu
+    testdata/       tep thu nghiem
+    received/       tep nhan duoc
+    pom.xml         cau hinh Maven
+    nbactions.xml   action NetBeans
+    build.bat       bien dich bang javac
+    run-*.bat       chay bang java
 ```
 
 ## Chay bang NetBeans
 1. Mo NetBeans.
 2. Chon `File -> Open Project`.
-3. Chon thu muc `BAI07`.
+3. Chon thu muc `BAI07/BT03`.
 4. Bam `Clean and Build`.
 5. Chuot phai project -> `Custom` -> chon action.
 6. Doi IP/tham so trong `Properties -> Run -> Arguments` neu can.
@@ -56,6 +57,13 @@ run-udp-gbn-receiver.bat
 run-udp-gbn-sender.bat 127.0.0.1 6021 testdata\test50mb.bin
 ```
 
+### Chay TCP va ghi so lieu
+- Receiver: `run-tcp-receiver.bat`
+- Sender localhost, 0% mat goi: `run-tcp-sender.bat 127.0.0.1 6020 testdata\test50mb.bin 0`
+- Sender khi bat Clumsy 15%: `run-tcp-sender.bat 127.0.0.1 6020 testdata\test50mb.bin 15`
+- Ket qua CSV ghi vao `docs/measurements.csv`.
+- Ket qua dung: server tra `OK`, SHA-256 khop, co thoi gian va toc do truyen.
+
 Hoac dung Maven:
 ```bash
 mvn clean compile
@@ -63,8 +71,11 @@ mvn exec:java -Dexec.mainClass=Main -Dexec.args="--help"
 ```
 
 ## Trang thai hien tai
-Day la khung du an. Cac lop sender/receiver dang la stub de 4 thanh vien cai dat logic.
-Xem `docs/PHAN-CONG.md` de biet phan cong.
+TCP da hoan chinh (magic, ten tep, kich thuoc, noi dung, SHA-256, do so lieu).
+Cac lop UDP dang la stub de cac thanh vien cai dat logic.
+Phan cong: Truong (TCP, tich hop, do so lieu, demo), Hoa (UDP stop-and-wait, do so lieu, demo),
+Nghi (UDP Go-Back-N), Phuong (logger, giao dien, bao cao).
+Xem `docs/PHAN-CONG.md` de biet chi tiet.
 
 ## Luu y demo
 - Mo firewall cho cong 6020 TCP va 6021 UDP.
