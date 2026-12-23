@@ -7,11 +7,12 @@ import java.nio.charset.StandardCharsets;
 // Phan sau phu thuoc vao che do TCP hoac UDP.
 //
 // TCP (stream):
+//   0. Client gui magic "G021" (4 byte)
 //   1. Client gui ten tep (UTF-8) + '\n'
 //   2. Client gui kich thuoc tep (long, 8 byte)
 //   3. Client gui noi dung tep theo CHUNK_SIZE
 //   4. Client gui checksum SHA-256 (32 byte)
-//   5. Server tra ve "OK" hoac "FAIL"
+//   5. Server tra ve "OK\n" hoac "FAIL <ly do>\n"
 //
 // UDP (datagram), moi goi:
 //   - 4 byte magic "G021"
