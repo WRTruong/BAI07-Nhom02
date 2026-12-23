@@ -10,6 +10,8 @@ set PORT=%2
 if "%PORT%"=="" set PORT=6020
 set FILE=%3
 if "%FILE%"=="" set FILE=testdata\test50mb.bin
-java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp out Main --mode tcp-sender --host %HOST% --port %PORT% --file %FILE%
+set LOSS=%4
+if "%LOSS%"=="" set LOSS=0
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp out Main --mode tcp-sender --host %HOST% --port %PORT% --file %FILE% --loss %LOSS% --csv docs\measurements.csv
 pause
 endlocal

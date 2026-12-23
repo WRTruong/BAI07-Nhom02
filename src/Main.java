@@ -69,10 +69,12 @@ public class Main {
         System.out.println();
         System.out.println("Cach dung:");
         System.out.println("  java Main --mode tcp-receiver --port 6020 --out received");
-        System.out.println("  java Main --mode tcp-sender --host 127.0.0.1 --port 6020 --file testdata/test50mb.bin");
+        System.out.println("  java Main --mode tcp-sender --host 127.0.0.1 --port 6020 --file testdata/test50mb.bin --loss 0 --csv docs/measurements.csv");
         System.out.println("  java Main --mode udp-sw-receiver --port 6021 --out received");
         System.out.println("  java Main --mode udp-sw-sender --host 127.0.0.1 --port 6021 --file testdata/test50mb.bin");
         System.out.println("  java Main --mode udp-gbn-receiver --port 6021 --out received");
         System.out.println("  java Main --mode udp-gbn-sender --host 127.0.0.1 --port 6021 --file testdata/test50mb.bin");
+        System.out.println();
+        System.out.println("Tuy chon TCP: --loss <0|15> de ghi nhan ti le mat goi, --csv <file> de ghi so lieu.");
     }
 }
