@@ -5,6 +5,7 @@ received/
 *.log
 *.csv
 testdata/*.bin
+tools/
 !testdata/README.txt
 .DS_Store
 Thumbs.db

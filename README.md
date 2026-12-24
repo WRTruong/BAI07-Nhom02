@@ -57,6 +57,15 @@ run-udp-gbn-receiver.bat
 run-udp-gbn-sender.bat 127.0.0.1 6021 testdata\test50mb.bin
 ```
 
+### Chay UDP stop-and-wait va ghi so lieu
+- Receiver: `run-udp-sw-receiver.bat` (co the them `--drop 15` de gia lap mat goi trong app khi kiem thu).
+- Sender localhost, 0% mat goi: `run-udp-sw-sender.bat 127.0.0.1 6021 testdata\test50mb.bin 0`
+- Sender khi bat Clumsy 15%: `run-udp-sw-sender.bat 127.0.0.1 6021 testdata\test50mb.bin 15`
+- Ket qua CSV ghi vao `docs/measurements.csv` (cot mode = `udp-sw`).
+- Log su kien ACK/TIMEOUT/RETX ghi vao `docs/udp-sw-events.csv` (doi bang `--events <file>`).
+- Tuy chon `--timeout <ms>` doi timeout cho ACK (mac dinh 500 ms).
+- So lieu chinh thuc cho bang TCP/UDP phai tao mat goi bang clumsy o tang mang, khong dung `--drop`.
+
 ### Chay TCP va ghi so lieu
 - Receiver: `run-tcp-receiver.bat`
 - Sender localhost, 0% mat goi: `run-tcp-sender.bat 127.0.0.1 6020 testdata\test50mb.bin 0`
@@ -72,7 +81,8 @@ mvn exec:java -Dexec.mainClass=Main -Dexec.args="--help"
 
 ## Trang thai hien tai
 TCP da hoan chinh (magic, ten tep, kich thuoc, noi dung, SHA-256, do so lieu).
-Cac lop UDP dang la stub de cac thanh vien cai dat logic.
+UDP stop-and-wait da hoan chinh (magic, so thu tu, ACK, timeout gui lai, loai goi trung, SHA-256, do so lieu, log ACK/TIMEOUT).
+Cac lop UDP Go-Back-N dang la stub de thanh vien 3 cai dat logic.
 Phan cong: Truong (TCP, tich hop, do so lieu, demo), Hoa (UDP stop-and-wait, do so lieu, demo),
 Nghi (UDP Go-Back-N), Phuong (logger, giao dien, bao cao).
 Xem `docs/PHAN-CONG.md` de biet chi tiet.
