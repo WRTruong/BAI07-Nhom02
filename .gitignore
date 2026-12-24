@@ -4,7 +4,9 @@ received/
 *.class
 *.log
 *.csv
+!docs/measurements.csv
 testdata/*.bin
+tools/
 !testdata/README.txt
 .DS_Store
 Thumbs.db

@@ -5,7 +5,7 @@ cd /d "%~dp0"
 if not exist out\Main.class call build.bat
 if not exist out\Main.class exit /b 1
 set HOST=%1
-if "%HOST%"=="" set HOST=127.0.0.1
+if "%HOST%"=="" set HOST=localhost
 set PORT=%2
 if "%PORT%"=="" set PORT=6020
 set FILE=%3
