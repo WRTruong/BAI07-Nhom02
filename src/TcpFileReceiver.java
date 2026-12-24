@@ -15,15 +15,16 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.Locale;
 
-// THANH VIEN 1: nhan tep qua TCP va kiem tra checksum SHA-256.
+// Nhom 02 - nhan tep qua TCP va kiem tra checksum SHA-256.
 public class TcpFileReceiver {
 
-    private static final int READ_TIMEOUT_MS = 300_000;
+    private static final int READ_TIMEOUT_MS = 60_000;
 
     public static void run(String[] args) throws IOException {
         int port = Main.getIntArg(args, "--port", AppConfig.TCP_PORT);
         String outDirArg = Main.getStringArg(args, "--out", "received");
         Path outDir = Paths.get(outDirArg);
+        boolean once = Main.hasFlag(args, "--once");
         Files.createDirectories(outDir);
 
         System.out.println("[TCP Receiver] Lang nghe cong " + port);
@@ -39,6 +40,9 @@ public class TcpFileReceiver {
                     handleClient(socket, outDir);
                 } catch (IOException e) {
                     System.out.println("[TCP Receiver] Loi ket noi: " + e.getMessage());
+                }
+                if (once) {
+                    break;
                 }
             }
         }
@@ -64,7 +68,7 @@ public class TcpFileReceiver {
             }
 
             String fileName = StreamUtil.readLineUtf8(in, 4096);
-            if (!isSafeFileName(fileName)) {
+            if (!FileUtil.isSafeFileName(fileName)) {
                 sendStatus(out, "FAIL invalid file name");
                 System.out.println("[TCP Receiver] Tu choi: ten tep khong hop le.");
                 return;
@@ -109,7 +113,7 @@ public class TcpFileReceiver {
                     }
                 }
 
-                byte[] expected = new byte[32];
+                byte[] expected = new byte[Protocol.SHA256_SIZE];
                 in.readFully(expected);
 
                 byte[] actual = ChecksumUtil.sha256(temp);
@@ -154,18 +158,5 @@ public class TcpFileReceiver {
 
     private static void sendStatus(DataOutputStream out, String status) throws IOException {
         StreamUtil.writeLineUtf8(out, status);
-    }
-
-    private static boolean isSafeFileName(String fileName) {
-        if (fileName == null || fileName.isBlank()) {
-            return false;
-        }
-        if (fileName.equals(".") || fileName.equals("..")) {
-            return false;
-        }
-        if (fileName.indexOf('/') >= 0 || fileName.indexOf('\\') >= 0) {
-            return false;
-        }
-        return fileName.indexOf('\0') < 0;
     }
 }

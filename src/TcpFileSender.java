@@ -10,40 +10,30 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.OffsetDateTime;
 import java.util.Locale;
 
-// THANH VIEN 1: gui tep qua TCP.
+// Nhom 02 - gui tep qua TCP.
 // Thu tu: magic G021 -> ten tep + '\n' -> kich thuoc (8 byte) ->
 //         noi dung theo CHUNK_SIZE -> checksum SHA-256 (32 byte) -> nhan OK/FAIL.
 public class TcpFileSender {
 
-    private static final int CONNECT_TIMEOUT_MS = 10_000;
-    private static final int READ_TIMEOUT_MS = 300_000;
-    private static final String CSV_HEADER =
-            "timestamp,mode,loss_percent,file,bytes,elapsed_ms,mb_per_s,mbps,status,sha256";
+    private static final int CONNECT_TIMEOUT_MS = 15_000;
+    private static final int CONNECT_ATTEMPTS = 3;
+    private static final int READ_TIMEOUT_MS = 60_000;
 
     public static void run(String[] args) throws IOException {
-        String host = Main.getStringArg(args, "--host", "127.0.0.1");
+        String host = Main.getStringArg(args, "--host", "localhost");
         int port = Main.getIntArg(args, "--port", AppConfig.TCP_PORT);
         String fileArg = Main.getStringArg(args, "--file", "testdata/test50mb.bin");
         Path file = Paths.get(fileArg);
         int lossPercent = Main.getIntArg(args, "--loss", 0);
         String csvArg = Main.getStringArg(args, "--csv", "docs/measurements.csv");
 
-        if (!Files.exists(file)) {
-            System.out.println("Khong tim thay tep: " + file);
-            return;
-        }
-        if (!Files.isRegularFile(file)) {
-            System.out.println("Khong phai tep thuong: " + file);
-            return;
-        }
+        FileUtil.validateFile(file);
 
         String fileName = file.getFileName().toString();
-        if (fileName.indexOf('\n') >= 0 || fileName.indexOf('\r') >= 0) {
-            System.out.println("Ten tep khong duoc chua xuong dong.");
-            return;
+        if (!FileUtil.isSafeFileName(fileName)) {
+            throw new IOException("Ten tep khong hop le: " + fileName);
         }
 
         long fileSize = Files.size(file);
@@ -54,11 +44,7 @@ public class TcpFileSender {
         System.out.println("[TCP Sender] Tep: " + file + " (" + fileSize + " byte)");
         System.out.println("[TCP Sender] SHA-256: " + checksumHex);
 
-        try (Socket socket = new Socket()) {
-            socket.connect(new InetSocketAddress(host, port), CONNECT_TIMEOUT_MS);
-            socket.setTcpNoDelay(true);
-            socket.setSoTimeout(READ_TIMEOUT_MS);
-
+        try (Socket socket = connectWithRetry(host, port)) {
             try (DataOutputStream out = new DataOutputStream(
                     new BufferedOutputStream(socket.getOutputStream()));
                  DataInputStream in = new DataInputStream(
@@ -114,9 +100,10 @@ public class TcpFileSender {
                     System.out.println("[TCP Sender] Gui THAT BAI.");
                 }
 
-                if (csvArg != null && !csvArg.isBlank()) {
-                    writeMeasurement(Paths.get(csvArg), lossPercent, fileName, fileSize,
-                            elapsedMs, mbPerSec, mbps, ok ? "OK" : "FAIL", checksumHex);
+                if (csvArg != null && !csvArg.isBlank() && ok) {
+                    MeasurementLogger.appendMeasurement(Paths.get(csvArg), "tcp", lossPercent,
+                            fileName, fileSize, elapsedMs, mbPerSec, mbps,
+                            null, null, null, null, ok ? "OK" : "FAIL", checksumHex);
                     System.out.println("[TCP Sender] Da ghi so lieu: " + Paths.get(csvArg));
                 }
 
@@ -127,29 +114,35 @@ public class TcpFileSender {
         }
     }
 
-    private static void writeMeasurement(Path csvPath, int lossPercent, String fileName,
-            long bytes, double elapsedMs, double mbPerSec, double mbps,
-            String status, String sha256) throws IOException {
-        MeasurementLogger logger = new MeasurementLogger(csvPath);
-        if (Files.size(csvPath) == 0) {
-            logger.append(CSV_HEADER);
+    // Khi mang mat goi cao, goi SYN/SYN-ACK co the bi mat va lan ket noi dau timeout.
+    // Thu lai vai lan truoc khi bao loi.
+    private static Socket connectWithRetry(String host, int port) throws IOException {
+        IOException lastError = null;
+        for (int attempt = 1; attempt <= CONNECT_ATTEMPTS; attempt++) {
+            Socket socket = new Socket();
+            try {
+                socket.connect(new InetSocketAddress(host, port), CONNECT_TIMEOUT_MS);
+                socket.setTcpNoDelay(true);
+                socket.setSoTimeout(READ_TIMEOUT_MS);
+                return socket;
+            } catch (IOException e) {
+                lastError = e;
+                try {
+                    socket.close();
+                } catch (IOException ignored) {
+                }
+                if (attempt < CONNECT_ATTEMPTS) {
+                    System.out.println("[TCP Sender] Ket noi that bai (lan " + attempt + "/"
+                            + CONNECT_ATTEMPTS + "): " + e.getMessage() + " - thu lai...");
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        throw new IOException("Bi ngat khi dang ket noi", ie);
+                    }
+                }
+            }
         }
-        String row = String.join(",",
-                csvField(OffsetDateTime.now().toString()),
-                csvField("tcp"),
-                String.valueOf(lossPercent),
-                csvField(fileName),
-                String.valueOf(bytes),
-                String.format(Locale.ROOT, "%.1f", elapsedMs),
-                String.format(Locale.ROOT, "%.2f", mbPerSec),
-                String.format(Locale.ROOT, "%.2f", mbps),
-                csvField(status),
-                csvField(sha256));
-        logger.append(row);
-    }
-
-    private static String csvField(String value) {
-        String v = value == null ? "" : value;
-        return "\"" + v.replace("\"", "\"\"") + "\"";
+        throw lastError == null ? new IOException("Khong ket noi duoc toi server") : lastError;
     }
 }
