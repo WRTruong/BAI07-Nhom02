@@ -1,0 +1,1 @@
+timestamp,mode,loss_percent,file,bytes,elapsed_ms,mb_per_s,mbps,retransmissions,total_packets,actual_loss_percent,window,status,sha256
